@@ -71,8 +71,11 @@
     --blur-strength: 12px;
     --glass-opacity: 0.15;
     
-    /* Mobile Safe Area */
+    /* Mobile Safe Area Support */
+    --safe-top: env(safe-area-inset-top, 0px);
     --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --safe-left: env(safe-area-inset-left, 0px);
+    --safe-right: env(safe-area-inset-right, 0px);
   }
 
   .dark {
@@ -149,6 +152,28 @@
   body {
     @apply bg-background text-foreground font-sans antialiased;
     transition: background-color 0.25s ease, color 0.25s ease;
+    /* Prevent content from being hidden behind notches/status bars */
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+  }
+
+  /* PWA Safe Area Utilities */
+  .safe-top { padding-top: env(safe-area-inset-top); }
+  .safe-bottom { padding-bottom: env(safe-area-inset-bottom); }
+  .safe-left { padding-left: env(safe-area-inset-left); }
+  .safe-right { padding-right: env(safe-area-inset-right); }
+  
+  /* PWA Layout Adjustments */
+  .pwa-header {
+    padding-top: calc(env(safe-area-inset-top) + 0.75rem);
+    padding-bottom: 0.75rem;
+  }
+  
+  .pwa-bottom-nav {
+    padding-bottom: calc(env(safe-area-inset-bottom) + 1rem);
+    margin-bottom: env(safe-area-inset-bottom);
   }
 
   /* Typography Scale - Bold, readable hierarchy */

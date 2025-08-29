@@ -50,8 +50,8 @@ export function BottomNavigation() {
   return (
     <>
       {/* Bottom Navigation Bar */}
-      <div className="fixed bottom-4 left-4 right-4 z-50 pb-safe-bottom">
-        <div className="max-w-lg mx-auto">
+      <div className="fixed bottom-0 left-0 right-0 z-50 pwa-bottom-nav">
+        <div className="max-w-lg mx-auto px-4">
           <nav className="glass-card px-3 py-2 flex items-center justify-between border-2 soft-glow" style={{ height: '60px', borderRadius: '30px' }}>
             {/* Home Tab */}
             <Button

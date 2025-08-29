@@ -10,7 +10,7 @@ export function Header() {
 
   return (
     <header className="fixed top-0 left-0 right-0 z-50 w-full glass-card border-0 border-b border-glass-border/20">
-      <div className="flex items-center justify-between px-6 py-3">
+      <div className="flex items-center justify-between px-6 pwa-header">
         <div className="flex items-center gap-3">
           <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-primary to-accent flex items-center justify-center">
             <Activity className="h-5 w-5 text-white" />
