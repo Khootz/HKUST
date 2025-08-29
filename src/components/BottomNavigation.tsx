@@ -51,7 +51,7 @@ export function BottomNavigation() {
     <>
       {/* Bottom Navigation Bar */}
       <div className="fixed bottom-0 left-0 right-0 z-50 pwa-bottom-nav">
-        <div className="max-w-lg mx-auto px-4">
+        <div className="max-w-lg mx-auto">
           <nav className="glass-card px-3 py-2 flex items-center justify-between border-2 soft-glow" style={{ height: '60px', borderRadius: '30px' }}>
             {/* Home Tab */}
             <Button
@@ -122,16 +122,6 @@ export function BottomNavigation() {
                     </>
                   )}
                 </Button>
-              </div>
-              
-              {/* AI Label - properly positioned */}
-              <span className="text-[9px] font-medium text-foreground-secondary hidden min-[360px]:block">
-                AI
-              </span>
-              
-              {/* Tooltip for small screens */}
-              <div className="min-[360px]:hidden absolute -top-8 left-1/2 transform -translate-x-1/2 bg-ai-golden text-ai-background px-2 py-1 rounded text-xs opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none">
-                AI
               </div>
             </div>
 

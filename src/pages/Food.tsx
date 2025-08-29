@@ -1,11 +1,21 @@
-import { useState } from "react"
-import { Camera, Clock, TrendingUp, Apple, Coffee, Zap } from "lucide-react"
+import { useState, useEffect } from "react"
+import { Camera, Clock, TrendingUp, Apple, Coffee, Zap, Trash2, Eye } from "lucide-react"
 import { Header } from "@/components/Header"
 import { Button } from "@/components/ui/button"
 import { BottomNavigation } from "@/components/BottomNavigation"
 import { CameraModal } from "@/components/CameraModal"
 import { MobileCameraModal } from "@/components/MobileCameraModal"
 import { Capacitor } from '@capacitor/core'
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { useToast } from "@/hooks/use-toast"
+
+interface CapturedPhoto {
+  id: string
+  dataUrl: string
+  timestamp: Date
+  analyzed: boolean
+  foodItems?: string[]
+}
 
 // Mock food data
 const foodData = {
@@ -88,19 +98,101 @@ function MacroRing({ label, value, max, color }: { label: string; value: number;
 
 export default function Food() {
   const [isCameraOpen, setIsCameraOpen] = useState(false)
-  const [capturedPhotos, setCapturedPhotos] = useState<string[]>([])
+  const [capturedPhotos, setCapturedPhotos] = useState<CapturedPhoto[]>([])
+  const [selectedPhoto, setSelectedPhoto] = useState<CapturedPhoto | null>(null)
   const isNativeApp = Capacitor.isNativePlatform()
+  const { toast } = useToast()
 
-  const handleCapturePhoto = (photo: string) => {
-    setCapturedPhotos(prev => [photo, ...prev])
-    console.log('Photo captured:', photo)
+  // Load photos from localStorage on component mount
+  useEffect(() => {
+    const savedPhotos = localStorage.getItem('healthglass-captured-photos')
+    if (savedPhotos) {
+      try {
+        const parsed = JSON.parse(savedPhotos)
+        // Convert timestamp strings back to Date objects
+        const photosWithDates = parsed.map((photo: any) => ({
+          ...photo,
+          timestamp: new Date(photo.timestamp)
+        }))
+        setCapturedPhotos(photosWithDates)
+      } catch (error) {
+        console.error('Failed to load photos from localStorage:', error)
+      }
+    }
+  }, [])
+
+  // Save photos to localStorage whenever capturedPhotos changes
+  useEffect(() => {
+    if (capturedPhotos.length > 0) {
+      localStorage.setItem('healthglass-captured-photos', JSON.stringify(capturedPhotos))
+    }
+  }, [capturedPhotos])
+
+  const handleCapturePhoto = (photoDataUrl: string) => {
+    const newPhoto: CapturedPhoto = {
+      id: Date.now().toString(),
+      dataUrl: photoDataUrl,
+      timestamp: new Date(),
+      analyzed: false,
+      foodItems: []
+    }
+    
+    setCapturedPhotos(prev => [newPhoto, ...prev])
+    console.log('Photo captured and saved:', newPhoto.id)
+    
+    // Show success toast
+    toast({
+      title: "Photo Captured!",
+      description: "Your food photo has been saved and is being analyzed...",
+      duration: 3000,
+    })
+    
+    // Simulate AI analysis after a delay
+    setTimeout(() => {
+      simulateAIAnalysis(newPhoto.id)
+    }, 2000)
+  }
+
+  const simulateAIAnalysis = (photoId: string) => {
+    setCapturedPhotos(prev => prev.map(photo => 
+      photo.id === photoId 
+        ? { 
+            ...photo, 
+            analyzed: true, 
+            foodItems: ['Grilled Chicken', 'Mixed Vegetables', 'Brown Rice'] 
+          }
+        : photo
+    ))
+    
+    // Show analysis complete toast
+    toast({
+      title: "Analysis Complete!",
+      description: "Food items have been identified in your photo.",
+      duration: 3000,
+    })
+  }
+
+  const deletePhoto = (photoId: string) => {
+    setCapturedPhotos(prev => {
+      const updated = prev.filter(photo => photo.id !== photoId)
+      if (updated.length === 0) {
+        localStorage.removeItem('healthglass-captured-photos')
+      }
+      return updated
+    })
+    
+    toast({
+      title: "Photo Deleted",
+      description: "The food photo has been removed from your gallery.",
+      duration: 3000,
+    })
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background via-background to-background-secondary pt-16">
+    <div className="min-h-screen bg-gradient-to-br from-background via-background to-background-secondary">
       <div className="max-w-7xl mx-auto">
         <Header />
-        <main className="px-4 pt-4 pb-24 space-y-8">
+        <main className="main-content space-y-8">
           {/* Page Header */}
           <div className="text-center animate-slide-down">
             <h1 className="text-4xl font-bold mb-2">Food Tracking</h1>
@@ -124,6 +216,84 @@ export default function Food() {
               Add Food Photo
             </Button>
           </div>
+
+          {/* Captured Photos Gallery */}
+          {capturedPhotos.length > 0 && (
+            <div className="space-y-6">
+              <div className="flex items-center justify-between">
+                <h2 className="text-2xl font-bold">Recent Food Photos</h2>
+                <div className="text-sm text-foreground-secondary">
+                  {capturedPhotos.length} photo{capturedPhotos.length !== 1 ? 's' : ''} captured
+                </div>
+              </div>
+              
+              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                {capturedPhotos.map((photo) => (
+                  <div key={photo.id} className="glass-card rounded-2xl p-3 relative group">
+                    <div className="aspect-square rounded-xl overflow-hidden mb-3 relative">
+                      <img 
+                        src={photo.dataUrl} 
+                        alt="Captured food"
+                        className="w-full h-full object-cover cursor-pointer transition-transform group-hover:scale-105"
+                        onClick={() => setSelectedPhoto(photo)}
+                      />
+                      {!photo.analyzed && (
+                        <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
+                          <div className="text-white text-xs bg-primary px-2 py-1 rounded-full">
+                            Analyzing...
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                    
+                    <div className="space-y-2">
+                      <div className="text-xs text-foreground-secondary">
+                        {photo.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                      </div>
+                      
+                      {photo.analyzed && photo.foodItems && photo.foodItems.length > 0 && (
+                        <div className="text-xs">
+                          <div className="font-medium mb-1">Detected:</div>
+                          <div className="text-foreground-secondary">
+                            {photo.foodItems.slice(0, 2).join(', ')}
+                            {photo.foodItems.length > 2 && '...'}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                    
+                    {/* Photo Actions */}
+                    <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                      <div className="flex gap-1">
+                        <Button
+                          size="sm"
+                          variant="secondary"
+                          className="w-8 h-8 p-0 rounded-full bg-white/90 hover:bg-white"
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            setSelectedPhoto(photo)
+                          }}
+                        >
+                          <Eye className="h-3 w-3 text-gray-700" />
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="destructive"
+                          className="w-8 h-8 p-0 rounded-full"
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            deletePhoto(photo.id)
+                          }}
+                        >
+                          <Trash2 className="h-3 w-3" />
+                        </Button>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
 
           {/* Today's Meals */}
           <div className="space-y-6">
@@ -272,6 +442,78 @@ export default function Food() {
           onCapture={handleCapturePhoto}
         />
       )}
+
+      {/* Photo Viewing Dialog */}
+      <Dialog open={selectedPhoto !== null} onOpenChange={() => setSelectedPhoto(null)}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>Food Photo Details</DialogTitle>
+          </DialogHeader>
+          {selectedPhoto && (
+            <div className="space-y-4">
+              <div className="aspect-video rounded-lg overflow-hidden">
+                <img 
+                  src={selectedPhoto.dataUrl} 
+                  alt="Food photo"
+                  className="w-full h-full object-cover"
+                />
+              </div>
+              
+              <div className="grid grid-cols-2 gap-4 text-sm">
+                <div>
+                  <div className="font-medium text-foreground-secondary">Captured</div>
+                  <div>{selectedPhoto.timestamp.toLocaleString()}</div>
+                </div>
+                <div>
+                  <div className="font-medium text-foreground-secondary">Status</div>
+                  <div className={selectedPhoto.analyzed ? "text-green-500" : "text-yellow-500"}>
+                    {selectedPhoto.analyzed ? "Analyzed" : "Analyzing..."}
+                  </div>
+                </div>
+              </div>
+              
+              {selectedPhoto.analyzed && selectedPhoto.foodItems && selectedPhoto.foodItems.length > 0 && (
+                <div>
+                  <div className="font-medium text-foreground-secondary mb-2">Detected Food Items</div>
+                  <div className="flex flex-wrap gap-2">
+                    {selectedPhoto.foodItems.map((item, index) => (
+                      <span 
+                        key={index}
+                        className="px-3 py-1 bg-primary/20 text-primary rounded-full text-sm"
+                      >
+                        {item}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
+              
+              <div className="flex gap-2 pt-4">
+                <Button
+                  variant="outline"
+                  onClick={() => setSelectedPhoto(null)}
+                  className="flex-1"
+                >
+                  Close
+                </Button>
+                <Button
+                  variant="destructive"
+                  onClick={() => {
+                    if (selectedPhoto) {
+                      deletePhoto(selectedPhoto.id)
+                      setSelectedPhoto(null)
+                    }
+                  }}
+                  className="flex-1"
+                >
+                  <Trash2 className="h-4 w-4 mr-2" />
+                  Delete Photo
+                </Button>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }

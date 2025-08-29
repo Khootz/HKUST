@@ -73,10 +73,10 @@ function ProgressBar({ current, target, color = "primary", label }: {
 
 export default function Health() {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background via-background to-background-secondary pt-16">
+    <div className="min-h-screen bg-gradient-to-br from-background via-background to-background-secondary">
       <Header />
       <div className="max-w-7xl mx-auto">
-        <main className="px-4 pt-4 pb-24 space-y-8">
+        <main className="main-content space-y-8">
           {/* Page Header */}
           <div className="text-center animate-slide-down">
             <h1 className="text-4xl font-bold mb-2">Health Overview</h1>

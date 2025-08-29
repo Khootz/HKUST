@@ -10,13 +10,13 @@ export function Header() {
 
   return (
     <header className="fixed top-0 left-0 right-0 z-50 w-full glass-card border-0 border-b border-glass-border/20">
-      <div className="flex items-center justify-between px-6 pwa-header">
+      <div className="flex items-center justify-between pwa-header">
         <div className="flex items-center gap-3">
           <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-primary to-accent flex items-center justify-center">
             <Activity className="h-5 w-5 text-white" />
           </div>
           <div>
-            <h1 className="text-lg font-bold">HealthGlass</h1>
+            <h1 className="text-lg font-bold">HKUST FYP</h1>
             <p className="text-xs text-foreground-secondary">Smart Health Tracker</p>
           </div>
         </div>

@@ -152,11 +152,25 @@
   body {
     @apply bg-background text-foreground font-sans antialiased;
     transition: background-color 0.25s ease, color 0.25s ease;
-    /* Prevent content from being hidden behind notches/status bars */
-    padding-top: env(safe-area-inset-top);
-    padding-bottom: env(safe-area-inset-bottom);
-    padding-left: env(safe-area-inset-left);
-    padding-right: env(safe-area-inset-right);
+    /* Ensure body fills the entire viewport including safe areas */
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    min-height: 100dvh; /* Dynamic viewport height for mobile */
+  }
+
+  /* Ensure root and html also respect safe areas */
+  html {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+  }
+
+  #root {
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
   }
 
   /* PWA Safe Area Utilities */
@@ -165,15 +179,42 @@
   .safe-left { padding-left: env(safe-area-inset-left); }
   .safe-right { padding-right: env(safe-area-inset-right); }
   
-  /* PWA Layout Adjustments */
+  /* PWA Layout Adjustments with fallback spacing */
   .pwa-header {
-    padding-top: calc(env(safe-area-inset-top) + 0.75rem);
-    padding-bottom: 0.75rem;
+    padding-top: calc(env(safe-area-inset-top, 44px) + 1.5rem);
+    padding-bottom: 1rem;
+    padding-left: calc(env(safe-area-inset-left, 0px) + 1.5rem);
+    padding-right: calc(env(safe-area-inset-right, 0px) + 1.5rem);
+    /* Minimum top padding to ensure header doesn't touch status bar */
+    min-height: 80px;
+    top: 0;
+    position: fixed;
+    width: 100%;
+    z-index: 50;
+    box-sizing: border-box;
   }
   
   .pwa-bottom-nav {
-    padding-bottom: calc(env(safe-area-inset-bottom) + 1rem);
-    margin-bottom: env(safe-area-inset-bottom);
+    padding-bottom: calc(env(safe-area-inset-bottom, 34px) + 1.5rem);
+    padding-left: calc(env(safe-area-inset-left, 0px) + 1rem);
+    padding-right: calc(env(safe-area-inset-right, 0px) + 1rem);
+    /* Ensure bottom nav doesn't go into system nav area */
+    margin-bottom: calc(env(safe-area-inset-bottom, 34px) + 10px);
+    bottom: 0;
+    position: fixed;
+    width: 100%;
+    z-index: 50;
+    box-sizing: border-box;
+  }
+
+  .main-content {
+    padding-top: calc(120px + env(safe-area-inset-top, 44px));
+    padding-bottom: calc(140px + env(safe-area-inset-bottom, 34px));
+    padding-left: calc(1rem + env(safe-area-inset-left, 0px));
+    padding-right: calc(1rem + env(safe-area-inset-right, 0px));
+    flex: 1;
+    box-sizing: border-box;
+    min-height: calc(100vh - 260px);
   }
 
   /* Typography Scale - Bold, readable hierarchy */
@@ -968,6 +1009,23 @@
   
   .pt-safe-area-inset-top {
     padding-top: max(1rem, env(safe-area-inset-top));
+  }
+
+  /* Enhanced Safe Area Support for Mobile Devices */
+  .safe-area-top {
+    padding-top: env(safe-area-inset-top);
+  }
+
+  .safe-area-bottom {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  .safe-area-left {
+    padding-left: env(safe-area-inset-left);
+  }
+
+  .safe-area-right {
+    padding-right: env(safe-area-inset-right);
   }
 
   /* Screen reader only utility */

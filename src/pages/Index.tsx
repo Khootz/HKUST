@@ -7,7 +7,7 @@ const Index = () => {
     <div className="min-h-screen bg-gradient-to-br from-background-gradient-start via-background-gradient-mid to-background-gradient-end">
       <Header />
       <div className="max-w-7xl mx-auto">
-        <main className="px-4 pt-24 pb-40 safe-left safe-right">
+        <main className="main-content">
           <Dashboard />
         </main>
       </div>

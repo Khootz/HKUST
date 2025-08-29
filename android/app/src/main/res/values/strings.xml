@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">HKUST FYP</string>
+    <string name="title_activity_main">HKUST FYP</string>
+    <string name="package_name">app.lovable.e4f8bfd39a9c4bc4b855628f3f0c0b8f</string>
+    <string name="custom_url_scheme">app.lovable.e4f8bfd39a9c4bc4b855628f3f0c0b8f</string>
+</resources>

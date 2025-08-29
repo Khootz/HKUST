@@ -37,7 +37,7 @@ const Settings = () => {
     <div className="min-h-screen bg-gradient-to-br from-background-gradient-start via-background to-background-gradient-end">
       <div className="max-w-7xl mx-auto">
         <Header />
-        <main className="px-4 pt-4 pb-24">
+        <main className="main-content">
           <div className="flex items-center gap-3 mb-6">
             <SettingsIcon className="h-6 w-6 text-primary" />
             <h1 className="text-2xl font-bold">Settings</h1>

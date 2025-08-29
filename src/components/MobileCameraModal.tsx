@@ -23,23 +23,6 @@ export function MobileCameraModal({ isOpen, onClose, onCapture }: MobileCameraMo
       setIsCapturing(true)
       setError(null)
 
-      // Ensure camera permission is granted before attempting to capture
-      try {
-        const perm = await CapacitorCamera.checkPermissions()
-        let granted = perm.camera === 'granted'
-        if (!granted) {
-          const req = await CapacitorCamera.requestPermissions({ permissions: ['camera'] as any })
-          granted = req.camera === 'granted'
-        }
-        if (!granted) {
-          setError('Camera permission denied. Please enable camera access in system settings and try again.')
-          return
-        }
-      } catch (permErr) {
-        console.error('Permission check error:', permErr)
-        // Proceed to attempt getPhoto which may prompt on some platforms
-      }
-
       const image = await CapacitorCamera.getPhoto({
         quality: 90,
         allowEditing: false,
@@ -61,12 +44,7 @@ export function MobileCameraModal({ isOpen, onClose, onCapture }: MobileCameraMo
       }
     } catch (err: any) {
       console.error('Native camera error:', err)
-      // Provide clearer guidance when permission is the underlying cause
-      if (err?.message && String(err.message).toLowerCase().includes('permission')) {
-        setError('Camera permission is required. Please enable it in Settings and relaunch the app.')
-      } else {
-        setError('Failed to capture photo with native camera')
-      }
+      setError('Failed to capture photo. Please ensure camera permission is granted.')
     } finally {
       setIsCapturing(false)
     }

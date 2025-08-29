@@ -190,10 +190,10 @@ const Meals = () => {
 
   if (showHistory) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-background-gradient-start via-background to-background-gradient-end pt-16">
+      <div className="min-h-screen bg-gradient-to-br from-background-gradient-start via-background to-background-gradient-end">
         <div className="max-w-7xl mx-auto">
           <Header />
-          <main className="px-4 pt-4 pb-24">
+          <main className="main-content">
             <div className="flex items-center justify-between mb-6">
               <h1 className="text-2xl font-bold">Meal History</h1>
               <Button onClick={() => setShowHistory(false)} variant="outline">
@@ -234,10 +234,10 @@ const Meals = () => {
 
   if (currentIndex >= mockRestaurants.length) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-background-gradient-start via-background to-background-gradient-end pt-16">
+      <div className="min-h-screen bg-gradient-to-br from-background-gradient-start via-background to-background-gradient-end">
         <div className="max-w-7xl mx-auto">
           <Header />
-          <main className="px-4 pt-4 pb-24">
+          <main className="main-content">
             <div className="flex flex-col items-center justify-center min-h-[60vh] text-center">
               <Utensils className="h-16 w-16 text-primary mb-4" />
               <h2 className="text-2xl font-bold mb-2">All Done!</h2>
@@ -261,10 +261,10 @@ const Meals = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background-gradient-start via-background to-background-gradient-end pt-16">
+    <div className="min-h-screen bg-gradient-to-br from-background-gradient-start via-background to-background-gradient-end">
       <div className="max-w-7xl mx-auto">
         <Header />
-        <main className="px-4 pt-4 pb-24">
+        <main className="main-content">
           <div className="flex items-center justify-between mb-6">
             <div>
               <h1 className="text-2xl font-bold">Restaurant Finder</h1>
